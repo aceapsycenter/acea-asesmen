@@ -599,6 +599,13 @@
     }
 
     /* --- editor laporan --- */
+    async function pkgIds() {
+      if (!s.package_id) return [id];
+      var all = []; try { all = await api.listSessions(); } catch (e) { all = []; }
+      var sib = all.filter(function (x) { return x.package_id === s.package_id && x.status !== 'cancelled' && (x.id === id || x.status === 'submitted' || x.status === 'released'); });
+      sib.sort(function (a, b) { return (a.position || 99) - (b.position || 99); });
+      var ids = sib.map(function (x) { return x.id; }); return ids.indexOf(id) < 0 ? [id].concat(ids) : ids;
+    }
     function drawReport() {
       var box = document.getElementById('repBox'); if (!box) return;
       if (!doc) {
@@ -606,8 +613,11 @@
           (psy ? '' : '<p class="alert" style="margin-bottom:12px">Pilih psikolog penanggung jawab terlebih dahulu agar tanda tangan laporan terisi.</p>') +
           '<button class="btn" id="mkDraft">' + I.plus + 'Susun Draf Laporan</button>';
         document.getElementById('mkDraft').onclick = async function () {
-          doc = R.buildReport(test, s, ans, psy);
-          try { s = await api.updateSession(id, { report: doc }); dirty = false; toast('Draf laporan disusun'); drawReport(); } catch (err) { fail(err); }
+          try {
+            var ids = await pkgIds();
+            doc = ids.length > 1 ? await buildCombinedDoc(ids) : R.buildReport(test, s, ans, psy);
+            s = await api.updateSession(id, { report: doc }); dirty = false; toast(ids.length > 1 ? 'Draf laporan paket (' + ids.length + ' tes) disusun' : 'Draf laporan disusun'); drawCombo(); drawReport();
+          } catch (err) { fail(err); }
         };
         return;
       }
@@ -682,7 +692,7 @@
       document.getElementById('rSave').onclick = async function () { try { s = await api.updateSession(id, { report: doc }); dirty = false; document.getElementById('dirty').classList.add('hidden'); toast('Draf tersimpan'); } catch (err) { fail(err); } };
       document.getElementById('rRebuild').onclick = async function () {
         if (!confirm('Susun ulang laporan dari skor? Semua suntingan teks akan diganti dengan teks template.')) return;
-        try { doc = doc && doc.combined ? await buildCombinedDoc(doc.session_ids) : R.buildReport(test, s, ans, psy); s = await api.updateSession(id, { report: doc }); dirty = false; drawReport(); toast('Laporan disusun ulang'); } catch (err) { fail(err); }
+        try { var pids = doc && doc.combined ? doc.session_ids : await pkgIds(); doc = pids.length > 1 ? await buildCombinedDoc(pids) : R.buildReport(test, s, ans, psy); s = await api.updateSession(id, { report: doc }); dirty = false; drawCombo(); drawReport(); toast('Laporan disusun ulang'); } catch (err) { fail(err); }
       };
       document.getElementById('rRelease').onclick = async function () {
         var first = s.status !== 'released';
@@ -714,7 +724,7 @@
       var box = document.getElementById('comboBox'); if (!box) return;
       var all = []; try { all = await api.listSessions(); } catch (e) { all = []; }
       var others = all.filter(function (x) { return x.id !== id && (x.status === 'submitted' || x.status === 'released') && sameClient(x, s); });
-      var isCombo = doc && doc.combined, cur = (doc && doc.session_ids) || [];
+      var isCombo = doc && doc.combined, cur = (doc && doc.session_ids) || (s.package_id ? others.filter(function (x) { return x.package_id === s.package_id; }).map(function (x) { return x.id; }) : []);
       box.innerHTML = '<h2>Laporan Terintegrasi <span class="sp small muted">gabungkan beberapa tes klien ini dalam satu laporan</span></h2>' +
         (others.length
           ? '<p class="small muted" style="margin-bottom:10px">Tes lain milik klien yang sama (dicocokkan lewat nama + tanggal lahir, no. WA, atau email). Centang tes yang ingin digabung dengan <b>' + esc(test.name) + '</b>.' + (doc && !isCombo ? ' <b>Perhatian:</b> laporan tunggal yang sudah ada di sesi ini akan diganti.' : '') + '</p>' +

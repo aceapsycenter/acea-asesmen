@@ -457,6 +457,11 @@
     var first = built[0].doc, names = built.map(function (b) { return b.it.test.name; });
     var blocks = [];
     var idb = first.blocks.find(function (b) { return b.type === 'identity'; });
+    if (!idb) {
+      var t0 = items[0].test, d0 = JSON.parse(JSON.stringify(t0.definition || {}));
+      d0.report = { title: '', blocks: [{ type: 'identity', fields: ['nama', 'tanggal_lahir', 'usia', 'jenis_kelamin', 'pendidikan', 'pekerjaan', 'instansi', 'tanggal_pemeriksaan', 'no_laporan'] }] };
+      idb = buildReport({ name: t0.name, description: t0.description, definition: d0 }, items[0].session, items[0].answers, psy).blocks[0];
+    }
     if (idb) blocks.push(idb);
     var rows = [];
     built.forEach(function (b) {
