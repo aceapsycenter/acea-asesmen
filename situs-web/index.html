@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portal Asesmen — ACEA Psychology Center</title>
+<meta name="description" content="Portal asesmen psikologi online ACEA Psychology Center. Masukkan token pribadi Anda untuk memulai asesmen.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#364C84">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=14">
+<style>
+body{min-height:100vh;display:flex;flex-direction:column}
+body::before{content:"";position:fixed;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,var(--accent) 0%,rgba(231,241,168,0) 68%);top:-240px;right:-220px;opacity:.6;z-index:-1}
+body::after{content:"";position:fixed;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,var(--p20) 0%,rgba(221,230,250,0) 70%);bottom:-260px;left:-220px;z-index:-1}
+.top{width:min(1000px,100% - 32px);margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:18px 0;gap:12px}
+.top img{height:40px;width:auto;display:block}
+.top .back{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;text-decoration:none;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff}
+.top .back svg{width:18px;height:18px}
+main{flex:1;width:min(760px,100% - 32px);margin:0 auto;padding:8px 0 48px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:36px}
+.center{text-align:center}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:var(--accent);padding:6px 14px;border-radius:999px}
+.kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dark)}
+h1.title{font-family:var(--serif);font-weight:400;font-size:clamp(28px,5vw,36px);margin:14px 0 8px}
+.lead{color:var(--muted);font-size:15.5px}
+.token-in{width:100%;font:inherit;font-size:21px;font-weight:700;letter-spacing:.14em;text-align:center;text-transform:uppercase;color:var(--dark);background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:15px 12px}
+.token-in:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px var(--p20)}
+.token-in::placeholder{color:#A3AECB;letter-spacing:.1em;font-weight:600}
+.narrow{max-width:460px;margin:0 auto}
+.secure{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font-size:12.5px;color:var(--muted)}
+.secure svg{width:15px;height:15px}
+.help{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);text-align:center}
+.help a{font-weight:700;color:var(--dark)}
+.consent{background:var(--p10);border:1px solid var(--p20);border-radius:16px;padding:16px 18px;font-size:14px;margin:6px 0 16px}
+.consent ul{margin:8px 0 0;padding-left:20px}
+.consent li{margin:3px 0}
+.instr{background:var(--a40);border:1px solid var(--accent);border-radius:16px;padding:16px 18px;margin:16px 0}
+.instr b{display:block;margin-bottom:4px}
+/* test runner */
+.runbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.runbar .t{font-weight:700}
+.runbar .t small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.timer{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--dark);color:#fff;border-radius:999px;padding:7px 14px;font-size:14px}
+.timer.warn{background:var(--danger)}
+.timer svg{width:16px;height:16px}
+.prog{height:8px;border-radius:99px;background:var(--p20);overflow:hidden;margin-bottom:22px}
+.prog i{display:block;height:100%;background:var(--dark);border-radius:99px;transition:width .3s}
+.qno{font-size:13px;font-weight:700;color:var(--mid);letter-spacing:.06em;text-transform:uppercase}
+.qtext{font-size:19px;font-weight:600;margin:8px 0 18px;line-height:1.5}
+.qimg{display:block;max-height:320px;border-radius:14px;border:1px solid var(--line);margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-size:15.5px;color:var(--dark);background:#fff;border:2px solid var(--line);border-radius:14px;padding:13px 16px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--primary);background:var(--p10)}
+.opt .mk{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--p20);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--mid)}
+.opt.multi .mk{border-radius:8px}
+.opt[aria-pressed="true"],.opt[aria-checked="true"]{border-color:var(--dark);background:var(--p10)}
+.opt[aria-pressed="true"] .mk,.opt[aria-checked="true"] .mk{background:var(--dark);border-color:var(--dark);color:#fff}
+.opt img{max-height:120px;border-radius:8px}
+.opts.likert{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opts.likert .opt{flex-direction:column;text-align:center;justify-content:center;padding:14px 10px;font-size:14px;gap:8px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:24px}
+.save{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.save .dot{width:8px;height:8px;border-radius:50%;background:#9DB58A}
+.save.busy .dot{background:var(--primary)}
+.save.err{color:var(--danger)}.save.err .dot{background:var(--danger)}
+.qgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.qgrid button{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.qgrid button.done{background:var(--p20);border-color:var(--p20);color:var(--dark)}
+.qgrid button.cur{border-color:var(--dark);color:var(--dark)}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.summary div{background:var(--p10);border-radius:14px;padding:14px;text-align:center}
+.summary b{display:block;font-family:var(--serif);font-size:28px;font-weight:400}
+.summary span{font-size:12.5px;color:var(--muted)}
+.big-ic{width:76px;height:76px;border-radius:50%;background:var(--accent);display:grid;place-items:center;margin:0 auto 6px}
+.big-ic svg{width:36px;height:36px}
+footer.f{text-align:center;font-size:12.5px;color:var(--muted);padding:0 16px 22px}
+@media(max-width:560px){.panel{padding:24px 18px;border-radius:22px}.qtext{font-size:17.5px}.top .back span{display:none}.top .back{padding:9px}.top img{height:34px}.opts.likert{grid-template-columns:1fr}.opts.likert .opt{flex-direction:row;text-align:left;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div class="demo-bar hidden" id="demoBar">MODE DEMO — data hanya tersimpan di browser ini. Coba token: <b>ACEA-DEMO-2026</b></div>
+<header class="top">
+  <a href="#" id="webLink1" aria-label="Website ACEA Psychology Center"><img src="assets/logo.png" alt="Logo ACEA Psychology Center" width="128" height="40"></a>
+  <a class="back" href="#" id="webLink2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Website ACEA</span></a>
+</header>
+
+<main id="main">
+  <!-- 1. TOKEN -->
+  <section class="panel narrow center" id="scrToken">
+    <span class="kicker">Portal Asesmen</span>
+    <h1 class="title">Selamat datang di Asesmen Online ACEA</h1>
+    <p class="lead">Masukkan token pribadi yang Anda terima dari tim ACEA Psychology Center untuk memulai asesmen.</p>
+    <form id="tokenForm" novalidate style="text-align:left;margin-top:24px">
+      <label class="f" for="token">Token Asesmen</label>
+      <input class="token-in" id="token" name="token" type="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="ACEA-XXXX-XXXX" aria-describedby="tokenHint">
+      <p class="small muted" id="tokenHint" style="margin-top:8px">Token bersifat rahasia dan hanya berlaku untuk satu kali asesmen.</p>
+      <p class="alert err hidden" id="tokenMsg" role="alert" style="margin-top:12px"></p>
+      <button class="btn btn-block" type="submit" id="tokenBtn" style="margin-top:16px;padding:15px">Masuk ke Asesmen</button>
+    </form>
+    <p class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Data Anda dijaga kerahasiaannya sesuai Kode Etik Psikologi Indonesia.</p>
+    <div class="help">Belum menerima token atau mengalami kendala?<br><a href="#" class="waLink" target="_blank" rel="noopener">Hubungi tim ACEA via WhatsApp</a></div>
+  </section>
+
+  <!-- 2. IDENTITAS & PERSETUJUAN -->
+  <section class="panel hidden" id="scrIdentity">
+    <span class="kicker">Langkah 1 dari 2</span>
+    <h1 class="title" id="idTitle">Data Diri</h1>
+    <p class="lead" id="idDesc"></p>
+    <form id="idForm" novalidate style="margin-top:22px">
+      <div class="grid2" id="idFields"></div>
+      <div class="consent">
+        <b>Persetujuan Mengikuti Asesmen (Informed Consent)</b>
+        <ul>
+          <li>Asesmen ini dilaksanakan oleh ACEA Psychology Center untuk keperluan layanan psikologi yang telah Anda sepakati.</li>
+          <li>Jawaban dan hasil asesmen bersifat <b>rahasia</b>, disimpan dengan aman, dan hanya diakses oleh psikolog ACEA yang menangani Anda.</li>
+          <li>Hasil asesmen akan ditinjau oleh psikolog sebelum laporan dikirimkan kepada Anda.</li>
+          <li>Anda berhak mengajukan pertanyaan, meminta penjelasan, atau menghentikan asesmen dengan menghubungi tim ACEA.</li>
+        </ul>
+      </div>
+      <label class="check"><input type="checkbox" id="consent"> <span>Saya telah membaca dan memahami informasi di atas, data yang saya isi adalah benar, dan saya bersedia mengikuti asesmen ini secara sukarela.</span></label>
+      <p class="alert err hidden" id="idMsg" role="alert" style="margin-top:14px"></p>
+      <button class="btn btn-block" type="submit" id="idBtn" style="margin-top:18px;padding:15px">Lanjut</button>
+    </form>
+  </section>
+
+  <!-- 3. INTRO BAGIAN -->
+  <section class="panel hidden" id="scrSection">
+    <span class="kicker" id="secKicker">Bagian 1</span>
+    <h1 class="title" id="secTitle"></h1>
+    <p class="lead" id="secTestName"></p>
+    <div class="instr" id="secInstr"></div>
+    <div class="summary" id="secInfo"></div>
+    <button class="btn btn-block" id="secStart" style="padding:15px">Mulai Bagian Ini</button>
+  </section>
+
+  <!-- 4. SOAL -->
+  <section class="panel hidden" id="scrQuestion" aria-live="polite">
+    <div class="runbar">
+      <div class="t" id="runTitle"></div>
+      <div class="timer hidden" id="timer" role="timer" aria-label="Sisa waktu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span id="timerTxt">00:00</span></div>
+    </div>
+    <div class="prog" aria-hidden="true"><i id="progBar" style="width:0"></i></div>
+    <div id="qBox"></div>
+    <div class="nav">
+      <button class="btn btn-ghost" id="prevBtn">Sebelumnya</button>
+      <span class="save" id="saveState"><span class="dot"></span><span>Tersimpan otomatis</span></span>
+      <button class="btn" id="nextBtn">Berikutnya</button>
+    </div>
+    <div class="qgrid" id="qGrid" aria-label="Navigasi soal"></div>
+  </section>
+
+  <!-- 5. KONFIRMASI KIRIM -->
+  <section class="panel hidden center" id="scrReview">
+    <span class="kicker">Hampir selesai</span>
+    <h1 class="title">Kirim jawaban Anda?</h1>
+    <p class="lead">Setelah dikirim, jawaban tidak dapat diubah lagi.</p>
+    <div class="summary" id="revSummary"></div>
+    <p class="alert hidden" id="revWarn" style="margin-bottom:14px"></p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-ghost" id="revBack">Periksa Kembali</button>
+      <button class="btn" id="revSubmit">Kirim Jawaban</button>
+    </div>
+  </section>
+
+  <!-- 6. SELESAI -->
+  <section class="panel hidden narrow" id="scrPackage">
+    <h1 class="title" id="pkgTitle">Paket Asesmen</h1>
+    <p class="lead" id="pkgLead"></p>
+    <ol class="pkg-list" id="pkgList"></ol>
+    <div id="pkgAction" style="margin-top:22px;text-align:center"></div>
+    <div class="help">Ada pertanyaan? <a href="#" class="waLink" target="_blank" rel="noopener">Hubungi tim ACEA via WhatsApp</a></div>
+  </section>
+  <section class="panel hidden center narrow" id="scrDone">
+    <div class="big-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#364C84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h1 class="title" id="doneTitle">Terima kasih!</h1>
+    <p class="lead" id="doneText"></p>
+    <div id="doneAction" style="margin-top:22px"></div>
+    <div class="help">Ada pertanyaan? <a href="#" class="waLink" target="_blank" rel="noopener">Hubungi tim ACEA via WhatsApp</a></div>
+  </section>
+</main>
+<footer class="f">&copy; <span id="yr"></span> ACEA Psychology Center</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="assets/config.js?v=14"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>if(!ACEA_CONFIG.SUPABASE_URL||!ACEA_CONFIG.SUPABASE_KEY)document.write('<script src="assets/demo-data.js?v=14"><\/script>');</script>
+<script src="assets/api.js?v=14"></script>
+<script src="assets/report.js?v=14"></script>
+<script src="assets/portal.js?v=14"></script>
+</body>
+</html>

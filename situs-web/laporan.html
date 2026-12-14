@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Hasil Asesmen — ACEA Psychology Center</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#364C84">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=14">
+<style>
+body{background:#EEF0F6}
+.bar{position:sticky;top:0;z-index:10;background:rgba(255,253,245,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .in{width:min(860px,100% - 24px);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0}
+.bar img{height:34px}
+.bar .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.wrap{width:min(860px,100% - 24px);margin:22px auto 40px}
+.rpt{box-shadow:0 20px 50px -30px rgba(54,76,132,.5)}
+.gate{background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:32px;max-width:460px;margin:40px auto;text-align:center}
+.gate h1{font-family:var(--serif);font-weight:400;font-size:28px;margin-bottom:8px}
+.tip{font-size:12.5px;color:var(--muted);text-align:center;margin-top:10px}
+@media(max-width:560px){.bar .btn span{display:none}.bar .btn{padding:9px 12px}}
+</style>
+<style>
+/* PDF bersih: sembunyikan semua elemen tambahan (termasuk lencana "Powered by Netlify") */
+@media print{
+  body > *:not(.wrap){display:none!important;visibility:hidden!important}
+  iframe, [id*="netlify" i], [class*="netlify" i], a[href*="netlify.com"]{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="demo-bar hidden no-print" id="demoBar">MODE DEMO — laporan contoh dari data di browser ini</div>
+<div class="bar no-print">
+  <div class="in">
+    <a href="#" id="webLink"><img src="assets/logo.png" alt="ACEA Psychology Center" width="110" height="34"></a>
+    <div class="acts hidden" id="acts">
+      <button class="btn btn-sm" id="pdfBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Unduh PDF</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" id="out"><div style="text-align:center;padding:60px 0"><span class="spinner"></span></div></div>
+<p class="tip no-print hidden" id="tip">Tips: pada jendela cetak, pilih <b>“Simpan sebagai PDF”</b> sebagai tujuan.</p>
+
+<script src="assets/config.js?v=14"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>if(!ACEA_CONFIG.SUPABASE_URL||!ACEA_CONFIG.SUPABASE_KEY)document.write('<script src="assets/demo-data.js?v=14"><\/script>');</script>
+<script src="assets/api.js?v=14"></script>
+<script src="assets/report.js?v=14"></script>
+<script>
+(function(){
+  var C=ACEA_CONFIG, api=ACEA_API, R=ACEA_REPORT, out=document.getElementById('out');
+  document.getElementById('webLink').href=C.WEBSITE_URL||'#';
+  if(api.isDemo) document.getElementById('demoBar').classList.remove('hidden');
+  var wa='https://wa.me/'+C.WA_ADMIN+'?text='+encodeURIComponent('Halo ACEA, saya ingin bertanya tentang laporan asesmen saya.');
+  var tok=(new URLSearchParams(location.search).get('t')||'').toUpperCase();
+  function gate(title,text,form){
+    out.innerHTML='<div class="gate"><h1>'+R.esc(title)+'</h1><p class="muted">'+text+'</p>'+(form?'<form id="gf" style="margin-top:18px;text-align:left"><label class="f" for="gt">Token asesmen</label><input class="inp" id="gt" placeholder="ACEA-XXXX-XXXX" autocapitalize="characters" style="text-align:center;font-weight:700;letter-spacing:.12em;text-transform:uppercase"><button class="btn btn-block" style="margin-top:12px">Buka Laporan</button></form>':'')+'<p class="small" style="margin-top:18px"><a href="'+wa+'" target="_blank" rel="noopener"><b>Hubungi tim ACEA via WhatsApp</b></a></p></div>';
+    var f=document.getElementById('gf'); if(f) f.addEventListener('submit',function(e){e.preventDefault();location.search='?t='+encodeURIComponent(document.getElementById('gt').value.trim().toUpperCase());});
+  }
+  if(!tok) return gate('Laporan Hasil Asesmen','Masukkan token asesmen Anda untuk membuka laporan.',true);
+  api.portalReport(tok).then(function(d){
+    if(d.status!=='released'||!d.report){
+      return gate('Laporan belum tersedia', d.status==='submitted'?'Jawaban Anda sudah kami terima. Laporan sedang ditinjau oleh psikolog ACEA dan akan dikirimkan kepada Anda setelah disetujui.':'Asesmen Anda belum selesai dikerjakan. Silakan selesaikan asesmen terlebih dahulu melalui portal.', false);
+    }
+    document.title=(d.report.title||'Laporan')+' — '+((d.report.blocks||[]).reduce(function(n,b){return n||(b.items||[]).filter(function(i){return i.key==='nama';}).map(function(i){return i.value;})[0];},'')||'ACEA');
+    out.innerHTML=R.render(d.report,{logo:'assets/logo.png',org:C.ORG_NAME,web:C.WEBSITE_URL});
+    document.getElementById('acts').classList.remove('hidden');
+    document.getElementById('tip').classList.remove('hidden');
+  }).catch(function(e){ gate('Laporan tidak ditemukan', R.esc(api.errorText(e)), true); });
+  document.getElementById('pdfBtn').addEventListener('click',function(){ window.print(); });
+})();
+</script>
+</body>
+</html>

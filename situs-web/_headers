@@ -1,0 +1,15 @@
+/*
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Robots-Tag: noindex, nofollow
+
+/assets/config.js
+  Cache-Control: no-cache
+/assets/*.js
+  Cache-Control: no-cache
+/admin/*
+  Cache-Control: no-cache
+/assets/*.css
+  Cache-Control: no-cache
