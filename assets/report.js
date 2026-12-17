@@ -302,6 +302,26 @@
   }
 
   /* ------------------------------------------------- PLACEHOLDER TEKS */
+  /* ---- Holland RIASEC: konsistensi, interpretasi & profesi dari tabel di scoring.riasec ---- */
+  function riasecText(k, ctx) {
+    var R = ctx.def && ctx.def.scoring && ctx.def.scoring.riasec, o = ctx.scores.ordered;
+    if (!R) return '';
+    var L = o.slice(0, 3).map(function (x) { return x.key; }), c2 = L.slice(0, 2).join(''), c3 = L.join('');
+    function trimEnd(t) { return String(t || '').replace(/[\s,;]+$/, ''); }
+    var t1 = (R.types || {})[L[0]] || {}, cb = (R.combo2 || {})[c2];
+    if (k === 'riasec_kode2') return c2;
+    if (k === 'riasec_nama3') return L.map(function (x) { return (R.names && R.names[x]) || x; }).join(', ');
+    if (k === 'riasec_konsistensi') return (R.consistency || {})[c2] || '-';
+    if (k === 'riasec_deskripsi') return (cb && cb.desc) || t1.desc || '';
+    if (k === 'riasec_profesi') return [cb && cb.jobs ? trimEnd(cb.jobs) : '', trimEnd(t1.jobs)].filter(Boolean).join(', ');
+    if (k === 'riasec_onet') {
+      var parts = [];
+      if ((R.onet || {})[c3]) parts.push('Kombinasi ' + c3 + ' = ' + R.onet[c3]);
+      if ((R.onet || {})[c2]) parts.push('Kombinasi ' + c2 + ' = ' + R.onet[c2]);
+      return parts.join('\n');
+    }
+    return '';
+  }
   function fill(tpl, ctx) {
     return String(tpl || '').replace(/\{([a-z_0-9]+)(?::([A-Za-z0-9_\-]+))?\}/g, function (m, k, key) {
       var S = ctx.scores, d;
@@ -318,6 +338,7 @@
         return m;
       }
       var o = S.ordered;
+      if (/^riasec_/.test(k)) return riasecText(k, ctx);
       if (k === 'nama') return ctx.nama;
       if (k === 'tes') return ctx.tes;
       if (/^top[1-9]$/.test(k)) { d = o[+k.slice(3) - 1]; return d ? d.name : ''; }
@@ -339,7 +360,7 @@
     var def = test.definition || {}, rep = def.report || {};
     var idt = session.identity || {}, examDate = session.submitted_at || session.started_at || new Date().toISOString();
     var S = score(def, answers, { age: ageYears(idt.tanggal_lahir, examDate), identity: idt });
-    var ctx = { scores: S, nama: idt.nama || session.client_name || 'Klien', tes: test.name };
+    var ctx = { scores: S, nama: idt.nama || session.client_name || 'Klien', tes: test.name, def: def };
     var blocks = (rep.blocks || []).map(function (b) {
       var B = { type: b.type, title: b.title || '' };
       if (b.type === 'identity') {
@@ -456,12 +477,13 @@
     var built = items.map(function (it) { return { it: it, doc: buildReport(it.test, it.session, it.answers, psy), S: score(it.test.definition || {}, it.answers, { age: ageYears((it.session.identity || {}).tanggal_lahir, it.session.submitted_at), identity: it.session.identity }) }; });
     var first = built[0].doc, names = built.map(function (b) { return b.it.test.name; });
     var blocks = [];
-    var idb = first.blocks.find(function (b) { return b.type === 'identity'; });
-    if (!idb) {
-      var t0 = items[0].test, d0 = JSON.parse(JSON.stringify(t0.definition || {}));
-      d0.report = { title: '', blocks: [{ type: 'identity', fields: ['nama', 'tanggal_lahir', 'usia', 'jenis_kelamin', 'pendidikan', 'pekerjaan', 'instansi', 'tanggal_pemeriksaan', 'no_laporan'] }] };
-      idb = buildReport({ name: t0.name, description: t0.description, definition: d0 }, items[0].session, items[0].answers, psy).blocks[0];
-    }
+    var mid = {};
+    items.forEach(function (it) { var ii = it.session.identity || {}; Object.keys(ii).forEach(function (k) { if ((mid[k] == null || mid[k] === '') && ii[k] != null && ii[k] !== '') mid[k] = ii[k]; }); });
+    var cn = (items.filter(function (it) { return it.session.client_name; })[0] || { session: {} }).session.client_name;
+    var msess = Object.assign({}, items[0].session, { identity: mid, client_name: items[0].session.client_name || cn });
+    var t0 = items[0].test, d0 = JSON.parse(JSON.stringify(t0.definition || {}));
+    d0.report = { title: '', blocks: [{ type: 'identity', fields: ['nama', 'tanggal_lahir', 'usia', 'jenis_kelamin', 'pendidikan', 'pekerjaan', 'instansi', 'tanggal_pemeriksaan', 'no_laporan'] }] };
+    var idb = buildReport({ name: t0.name, description: t0.description, definition: d0 }, msess, items[0].answers, psy).blocks[0];
     if (idb) blocks.push(idb);
     var rows = [];
     built.forEach(function (b) {
@@ -567,7 +589,7 @@
     opt = opt || {};
     var no = doc.report_no || '(diberikan otomatis saat disetujui)';
     var h = '<article class="rpt">';
-    h += '<header class="rpt-head"><img src="' + esc(opt.logo || '') + '" alt="ACEA Psychology Center"><div><div class="rpt-kicker">' + esc(doc.test_name || '') + '</div><h1>' + esc(doc.title) + '</h1></div></header>';
+    h += '<header class="rpt-head"><img src="' + esc(opt.logo || '') + '" alt="ACEA Psychology Center"><div><div class="rpt-kicker">' + (doc.combined ? '' : esc(doc.test_name || '')) + '</div><h1>' + esc(doc.title) + '</h1></div></header>';
     (doc.blocks || []).forEach(function (b) {
       if (b.hidden) return;
       if (b.type === 'identity') {
