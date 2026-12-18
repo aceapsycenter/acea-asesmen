@@ -271,3 +271,18 @@ textarea.inp{resize:vertical;min-height:80px;line-height:1.5}
 .rpt-kex p{margin:2px 0 0;color:#44506E}
 @media (max-width:640px){.rpt-wheel,.rpt-krw{grid-template-columns:1fr}.rpt-th .th-id{grid-template-columns:1fr}}
 @media print{.rpt-wheel,.rpt-krw{grid-template-columns:1fr 1fr}.rpt-th,.ga-g,.rpt-kex>div{break-inside:avoid}.rpt-th .th-conf,.ga-bar,.rpt-th .th-title,.rpt-band,.ga-k,.wh-tbl thead th,.rpt-rolet thead th,.rpt-stt thead th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* Tabel Minat RIASEC */
+.rpt-rs{margin-top:20px}
+.rs-tbl{width:100%;border-collapse:collapse;table-layout:fixed;border:1px solid #1b1b1b;font-size:12.5px;line-height:1.5}
+.rs-tbl th,.rs-tbl td{border:1px solid #1b1b1b}
+.rs-tbl .rs-title{background:#1F5FA8;color:#fff;text-align:center;font-size:16px;font-weight:700;padding:7px 10px;letter-spacing:.02em}
+.rs-tbl .rs-h th{background:#BFD3EC;color:#1b1b1b;text-align:center;font-weight:700;padding:5px 8px}
+.rs-tbl td{vertical-align:middle}
+.rs-tbl .rs-n{text-align:center;font-weight:700;background:#fff;padding:8px 6px;word-break:break-word}
+.rs-tbl .rs-d{background:#DDE6F4;padding:10px 12px;text-align:justify;vertical-align:top}
+.rs-tbl .rs-d p+p{margin-top:8px}
+.rs-tbl .rs-r{text-align:center;font-weight:700;font-size:15px;background:#fff}
+.rs-tbl tr{break-inside:avoid;page-break-inside:avoid}
+.rs-tbl .rs-title,.rs-tbl .rs-h th,.rs-tbl .rs-d{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rs-tbl .rs-k{text-align:center;font-weight:700;background:#fff;font-size:13px}

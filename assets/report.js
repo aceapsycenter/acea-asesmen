@@ -363,6 +363,7 @@
     var ctx = { scores: S, nama: idt.nama || session.client_name || 'Klien', tes: test.name, def: def };
     var blocks = (rep.blocks || []).map(function (b) {
       var B = { type: b.type, title: b.title || '' };
+      if (b.hidden) B.hidden = true;
       if (b.type === 'identity') {
         B.items = (b.fields || ['nama', 'tanggal_lahir', 'usia', 'jenis_kelamin', 'tanggal_pemeriksaan', 'no_laporan']).map(function (f) {
           var v = '';
@@ -394,6 +395,16 @@
         B.groups = (S.groups || []).map(function (g, gi) {
           return { name: g.name, color: CLC[gi % CLC.length], avg: g.avg, category: g.category ? g.category.label : '', explanation: g.category ? g.category.explanation : '',
             rows: (g.dims || []).map(function (k) { var d = S.dims[k]; return d ? { code: d.short || k, name: SHORTNAME(d.name), score: d.score, max: d.max, category: d.category ? d.category.label : '', index: d.category ? d.category.index : -1, explanation: d.category ? d.category.explanation : '', reversed: !!d.reversed, original: d.reversed ? d.original : null } : null; }).filter(Boolean) };
+        });
+      } else if (b.type === 'riasec_table') {
+        var RP = (def.scoring && def.scoring.riasec && def.scoring.riasec.profil) || {}, RN = (def.scoring && def.scoring.riasec && def.scoring.riasec.names) || {};
+        B.title = b.title || 'MINAT (RIASEC)';
+        B.rows = ['R', 'I', 'A', 'S', 'E', 'C'].map(function (L) {
+          var d = S.dims[L], p = RP[L] || {};
+          var KT = (def.scoring.riasec.kategori || []), kat = '';
+          for (var ki = 0; ki < KT.length; ki++) { if (d && d.score <= KT[ki].max) { kat = KT[ki].label; break; } }
+          if (!kat && KT.length && d) kat = KT[KT.length - 1].label;
+          return { key: L, name: String(RN[L] || L).toUpperCase(), desc: p.desc || '', jobs: p.jobs || '', kategori: kat, rank: d && d.rank <= 3 && S.answered > 0 ? d.rank : '' };
         });
       } else if (b.type === 'kraepelin_krapal') {
         var KK = S.kraepelin; B.classic = !!(KK && KK.classic);
@@ -650,6 +661,12 @@
             rows.map(function (r) { return '<div class="ga-r"><div class="ga-k" style="background:' + g.color + '">' + esc(r.code) + '</div><div class="ga-s">' + esc(r.score) + '</div><div class="ga-t"><b>' + esc(r.name) + '</b>' + (r.category ? '<span class="ga-p l' + r.index + '">' + esc(r.category) + '</span>' : '') + (r.reversed ? '<i class="ga-rv">skor asli ' + esc(r.original) + ', dibalik</i>' : '') + (r.explanation ? '<p>' + esc(r.explanation) + '</p>' : '') + '</div></div>'; }).join('') +
             (b.show_summary !== false && g.explanation ? '<div class="ga-sum" style="border-color:' + g.color + '"><b>Gambaran kelompok:</b> ' + esc(g.explanation) + '</div>' : '') + '</div>';
         }).join('') + '</section>';
+      } else if (b.type === 'riasec_table') {
+        var hasK = (b.rows || []).some(function (r) { return r.kategori; });
+        h += '<section class="rpt-sec rpt-rs"><table class="rs-tbl"><colgroup>' + (hasK ? '<col style="width:17%"><col style="width:59%"><col style="width:14%"><col style="width:10%">' : '<col style="width:19%"><col style="width:71%"><col style="width:10%">') + '</colgroup><thead><tr><th colspan="' + (hasK ? 4 : 3) + '" class="rs-title">' + esc(b.title) + '</th></tr><tr class="rs-h"><th>MINAT</th><th>URAIAN</th>' + (hasK ? '<th>KATEGORI</th>' : '') + '<th><i>RANK</i></th></tr></thead><tbody>' +
+          (b.rows || []).filter(function (r) { return !r.hidden; }).map(function (r) {
+            return '<tr><td class="rs-n">' + esc(r.name) + '</td><td class="rs-d"><p>' + esc(r.desc) + '</p>' + (r.jobs ? '<p><b>Job Match :</b> ' + esc(r.jobs) + '</p>' : '') + '</td>' + (hasK ? '<td class="rs-k">' + esc(r.kategori) + '</td>' : '') + '<td class="rs-r">' + esc(r.rank) + '</td></tr>';
+          }).join('') + '</tbody></table></section>';
       } else if (b.type === 'kraepelin_krapal') {
         h += '<section class="rpt-sec"><h2>' + esc(b.title || 'Grafik Kerja Kraepelin') + '</h2>' + krapalChart(b.cols || [], b.mean) + '</section>' +
           '<section class="rpt-sec"><div class="rpt-band">DATA DAN KETERANGAN</div><div class="rpt-krw"><table class="rpt-tbl rpt-rolet"><thead><tr><th>Aspek Kerja</th>' + (b.levels || []).map(function (l) { return '<th class="num">' + l + '</th>'; }).join('') + '</tr></thead><tbody>' +
