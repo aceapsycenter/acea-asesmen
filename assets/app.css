@@ -272,17 +272,23 @@ textarea.inp{resize:vertical;min-height:80px;line-height:1.5}
 @media (max-width:640px){.rpt-wheel,.rpt-krw{grid-template-columns:1fr}.rpt-th .th-id{grid-template-columns:1fr}}
 @media print{.rpt-wheel,.rpt-krw{grid-template-columns:1fr 1fr}.rpt-th,.ga-g,.rpt-kex>div{break-inside:avoid}.rpt-th .th-conf,.ga-bar,.rpt-th .th-title,.rpt-band,.ga-k,.wh-tbl thead th,.rpt-rolet thead th,.rpt-stt thead th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
-/* Tabel Minat RIASEC */
+/* Tabel Profil Minat RIASEC (warna ACEA) */
 .rpt-rs{margin-top:20px}
-.rs-tbl{width:100%;border-collapse:collapse;table-layout:fixed;border:1px solid #1b1b1b;font-size:12.5px;line-height:1.5}
-.rs-tbl th,.rs-tbl td{border:1px solid #1b1b1b}
-.rs-tbl .rs-title{background:#1F5FA8;color:#fff;text-align:center;font-size:16px;font-weight:700;padding:7px 10px;letter-spacing:.02em}
-.rs-tbl .rs-h th{background:#BFD3EC;color:#1b1b1b;text-align:center;font-weight:700;padding:5px 8px}
+.rs-tbl{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12.5px;line-height:1.55;border:1px solid #C9D6F3;border-radius:14px;overflow:hidden;color:#1F2A4D}
+.rs-tbl th,.rs-tbl td{border-bottom:1px solid #DDE5F7;border-right:1px solid #DDE5F7}
+.rs-tbl th:last-child,.rs-tbl td:last-child{border-right:0}
+.rs-tbl tbody tr:last-child td{border-bottom:0}
+.rs-tbl .rs-title{background:var(--dark);color:#fff;text-align:center;font-family:var(--serif);font-weight:400;font-size:18px;padding:10px 12px;letter-spacing:.02em;border-right:0}
+.rs-tbl .rs-h th{background:var(--p20);color:var(--dark);text-align:center;font-weight:700;font-size:11.5px;letter-spacing:.08em;padding:7px 8px}
 .rs-tbl td{vertical-align:middle}
-.rs-tbl .rs-n{text-align:center;font-weight:700;background:#fff;padding:8px 6px;word-break:break-word}
-.rs-tbl .rs-d{background:#DDE6F4;padding:10px 12px;text-align:justify;vertical-align:top}
+.rs-tbl .rs-n{text-align:center;font-weight:700;background:var(--p10);color:var(--dark);padding:10px 6px;word-break:break-word;font-size:12px;letter-spacing:.03em}
+.rs-tbl .rs-d{background:var(--bg);padding:11px 14px;text-align:justify;vertical-align:top}
 .rs-tbl .rs-d p+p{margin-top:8px}
-.rs-tbl .rs-r{text-align:center;font-weight:700;font-size:15px;background:#fff}
+.rs-tbl .rs-d b{color:var(--dark)}
+.rs-tbl .rs-top .rs-d{background:var(--a40)}
+.rs-tbl .rs-top .rs-n{background:var(--primary);color:var(--dark)}
+.rs-tbl .rs-r{text-align:center;background:var(--bg)}
+.rs-tbl .rs-top .rs-r{background:var(--a40)}
+.rs-tbl .rs-b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--dark);color:#fff;font-weight:700;font-size:13px}
 .rs-tbl tr{break-inside:avoid;page-break-inside:avoid}
-.rs-tbl .rs-title,.rs-tbl .rs-h th,.rs-tbl .rs-d{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.rs-tbl .rs-k{text-align:center;font-weight:700;background:#fff;font-size:13px}
+.rs-tbl *{-webkit-print-color-adjust:exact;print-color-adjust:exact}

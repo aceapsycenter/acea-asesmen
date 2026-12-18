@@ -313,6 +313,18 @@
     if (k === 'riasec_nama3') return L.map(function (x) { return (R.names && R.names[x]) || x; }).join(', ');
     if (k === 'riasec_konsistensi') return (R.consistency || {})[c2] || '-';
     if (k === 'riasec_deskripsi') return (cb && cb.desc) || t1.desc || '';
+    var t2 = (R.types || {})[L[1]] || {}, nm = function (x) { return (R.names && R.names[x]) || x; };
+    if (k === 'riasec_nama1') return nm(L[0]);
+    if (k === 'riasec_nama2') return nm(L[1]);
+    if (k === 'riasec_deskripsi1') return t1.desc || '';
+    if (k === 'riasec_deskripsi2') return (cb && cb.desc) || t2.desc || '';
+    if (k === 'riasec_konsistensi_arti') {
+      var kn = (R.consistency || {})[c2];
+      if (kn === 'Tinggi') return 'Konsistensi minat tergolong tinggi: dua tipe teratas saling berdekatan pada model heksagon Holland, sehingga minat cenderung selaras dan arah karier yang diminati relatif jelas.';
+      if (kn === 'Sedang') return 'Konsistensi minat tergolong sedang: dua tipe teratas cukup berkaitan pada model heksagon Holland, sehingga minat masih dapat dipadukan dalam satu bidang pekerjaan.';
+      if (kn === 'Rendah') return 'Konsistensi minat tergolong rendah: dua tipe teratas saling berjauhan pada model heksagon Holland, sehingga minat cenderung beragam dan perlu dipertimbangkan secara cermat dalam memilih bidang karier.';
+      return '';
+    }
     if (k === 'riasec_profesi') return [cb && cb.jobs ? trimEnd(cb.jobs) : '', trimEnd(t1.jobs)].filter(Boolean).join(', ');
     if (k === 'riasec_onet') {
       var parts = [];
@@ -665,7 +677,7 @@
         var hasK = (b.rows || []).some(function (r) { return r.kategori; });
         h += '<section class="rpt-sec rpt-rs"><table class="rs-tbl"><colgroup>' + (hasK ? '<col style="width:17%"><col style="width:59%"><col style="width:14%"><col style="width:10%">' : '<col style="width:19%"><col style="width:71%"><col style="width:10%">') + '</colgroup><thead><tr><th colspan="' + (hasK ? 4 : 3) + '" class="rs-title">' + esc(b.title) + '</th></tr><tr class="rs-h"><th>MINAT</th><th>URAIAN</th>' + (hasK ? '<th>KATEGORI</th>' : '') + '<th><i>RANK</i></th></tr></thead><tbody>' +
           (b.rows || []).filter(function (r) { return !r.hidden; }).map(function (r) {
-            return '<tr><td class="rs-n">' + esc(r.name) + '</td><td class="rs-d"><p>' + esc(r.desc) + '</p>' + (r.jobs ? '<p><b>Job Match :</b> ' + esc(r.jobs) + '</p>' : '') + '</td>' + (hasK ? '<td class="rs-k">' + esc(r.kategori) + '</td>' : '') + '<td class="rs-r">' + esc(r.rank) + '</td></tr>';
+            return '<tr' + (r.rank ? ' class="rs-top"' : '') + '><td class="rs-n">' + esc(r.name) + '</td><td class="rs-d"><p>' + esc(r.desc) + '</p>' + (r.jobs ? '<p><b>Job Match :</b> ' + esc(r.jobs) + '</p>' : '') + '</td>' + (hasK ? '<td class="rs-k">' + esc(r.kategori) + '</td>' : '') + '<td class="rs-r">' + (r.rank ? '<span class="rs-b">' + esc(r.rank) + '</span>' : '') + '</td></tr>';
           }).join('') + '</tbody></table></section>';
       } else if (b.type === 'kraepelin_krapal') {
         h += '<section class="rpt-sec"><h2>' + esc(b.title || 'Grafik Kerja Kraepelin') + '</h2>' + krapalChart(b.cols || [], b.mean) + '</section>' +
